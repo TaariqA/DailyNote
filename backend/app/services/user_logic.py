@@ -1,14 +1,14 @@
 from backend.app.models.user import User
 from sqlalchemy.orm import Session
 from sqlalchemy import update, select
-from backend.app.schemas.user import UserIn, NameUpdate
+from backend.app.schemas.user import UserIn, UserOut, NameUpdate
 from fastapi import HTTPException
 from backend.app.core.security import password_hash
 
 def get_user_by_id(user_id:int, db: Session) -> User:
     user = db.get(User, user_id)
 
-    if not user:
+    if user is None:
             raise HTTPException(status_code=401, detail="User Not Found")
     
     return user
@@ -16,7 +16,7 @@ def get_user_by_id(user_id:int, db: Session) -> User:
 def get_user_by_email(email:str, db: Session, ) -> User:
     user = db.scalar(select(User).where(User.email == email))
 
-    if not user:
+    if user is None:
         raise HTTPException(status_code=401, detail="User Not Found")
     
     return user 
@@ -36,14 +36,29 @@ def add_new_user_to_db(user: UserIn, db: Session) -> User:
     
     return db.get(User, new_user.id)
 
-def change_username(user_id: int, name_update: NameUpdate, db: Session):
-    user = db.get(User, user_id)
+def change_username(name_update: NameUpdate, user_info: UserOut, db: Session):
+    user = db.get(User, user_info.user_id)
 
-    if not user:
+    if user is None:
            raise HTTPException(status_code=404, detail="User not found")
 
-    user.name = name_update.new_name
-    db.commit
+    new_name = name_update.new_name.strip()
+    if not new_name:
+         raise HTTPException(status_code=422, detail="Name cannot be empty")
+    
+    user.name = new_name
+    db.commit()
     db.refresh(user)
 
     return user
+
+def delete_user_by_id(user_id: int, db: Session):
+     user = db.get(User, user_id)
+
+     if user is None:
+          raise HTTPException(status_code=404, detail="User not found")
+
+     db.delete(user)
+     db.commit()
+
+     return {"Message": "Account Deleted"}
