@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from backend.app.services.user_logic import get_user_by_id, change_username, add_new_user_to_db, delete_user_by_id
+from backend.app.services.user_logic import change_username, add_new_user_to_db, delete_user_by_id
 from backend.app.schemas.user import UserIn, UserOut, NameUpdate, LoginRequest, Token
 from backend.app.core.security import authenticate_user, create_access_token, get_current_user
 
@@ -36,7 +36,7 @@ def get_user(user: UserOut = Depends(get_current_user)):
 def update_user_name(name_update: NameUpdate, user: UserOut = Depends(get_current_user), db: Session = Depends(get_db)):
     return change_username(name_update, user, db)
 
-#NEEDS PROTECTION (CAN ONLY DELETE ACCOUNT ATTATCHED TO YOUR TOKEN)
+#[DONE]NEEDS PROTECTION (CAN ONLY DELETE ACCOUNT ATTATCHED TO YOUR TOKEN)
 @router.delete("/users/delete")
 def delete_user(user = Depends(get_current_user), db: Session = Depends(get_db)):
     return delete_user_by_id(user.user_id, db)

@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     database_url:str = Field(..., alias="DB_LINK")
     secret_key:str = Field(..., alias="JWT_SECRET_KEY")
+    gemini_key:str = Field(..., alias="GEMINI_API_KEY")
     jwt_algorithm: str = "HS256"
     oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
     access_token_expire_minutes: int = 30
