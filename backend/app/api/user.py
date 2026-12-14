@@ -22,7 +22,11 @@ def create_user(user: UserIn, db: Session = Depends(get_db)):
 async def login(credentials: LoginRequest, db: Session = Depends(get_db)):
     user = authenticate_user(credentials.email, credentials.password, db)
     if not user:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     access_token = create_access_token({"sub": str(user.id)})
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -36,7 +40,7 @@ def get_user(user: UserOut = Depends(get_current_user)):
 def update_user_name(name_update: NameUpdate, user: UserOut = Depends(get_current_user), db: Session = Depends(get_db)):
     return change_username(name_update, user, db)
 
-#NEEDS PROTECTION (CAN ONLY DELETE ACCOUNT ATTATCHED TO YOUR TOKEN)
+#[DONE]NEEDS PROTECTION (CAN ONLY DELETE ACCOUNT ATTATCHED TO YOUR TOKEN)
 @router.delete("/users/delete")
 def delete_user(user = Depends(get_current_user), db: Session = Depends(get_db)):
     return delete_user_by_id(user.user_id, db)

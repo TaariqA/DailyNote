@@ -1,8 +1,7 @@
 from pydantic import BaseModel
 
-class UserFragranceEntry(BaseModel):
+class FragranceEntry(BaseModel):
     frag_id: int
-    user_id: int
 
 class UserFragranceLink(BaseModel):
     link_id: int
