@@ -4,13 +4,13 @@ from sqlalchemy import select
 from fastapi import HTTPException
 
 from backend.app.models.userfragcollection import UserFragJoin
-from backend.app.schemas.userfragcollection import UserFragranceLinkDelete, UserFragranceLink, UserFragranceEntry
+from backend.app.schemas.userfragcollection import UserFragranceLinkDelete, UserFragranceLink, FragranceEntry
 from backend.app.models.fragrance import Fragrance
 from backend.app.models.user import User
 
 #adds a user/fragrance link to join table
-def join_user_to_frag(entered_link: UserFragranceEntry, db: Session) -> UserFragranceLink:
-    if db.get(User, entered_link.user_id) is None:
+def join_user_to_frag(entered_link: FragranceEntry, user_id: int, db: Session) -> UserFragranceLink:
+    if db.get(User, user_id) is None:
         raise HTTPException(status_code=404, detail="User not found")
 
     if db.get(Fragrance, entered_link.frag_id) is None:
@@ -18,7 +18,7 @@ def join_user_to_frag(entered_link: UserFragranceEntry, db: Session) -> UserFrag
 
     join = UserFragJoin(
         frag_id = entered_link.frag_id,
-        user_id = entered_link.user_id
+        user_id = user_id
     )
     db.add(join)
     db.commit()
