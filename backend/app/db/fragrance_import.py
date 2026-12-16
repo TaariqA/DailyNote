@@ -1,3 +1,4 @@
+#IMPORT HAS ALREADY BEEN COMPLETED, Keeping the code in to show how the data was imported
 '''
 import argparse
 import json

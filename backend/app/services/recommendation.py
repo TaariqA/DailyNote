@@ -1,7 +1,14 @@
-from google.genai import Client
+from sqlalchemy.orm import Session
+from sqlalchemy import select
 
-client = Client()
+import sys
 
-recommendation = client.interactions.create(
-    model="gemini-2.5-flash",
-)
+print(sys.executable)
+print(sys.version)
+
+from google import genai
+
+client = genai.Client()
+
+def gen_user_recommendation(user_id: int):
+ pass

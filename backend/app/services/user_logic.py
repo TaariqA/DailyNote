@@ -24,6 +24,9 @@ def get_user_by_email(email:str, db: Session, ) -> User:
 
 def add_new_user_to_db(user: UserIn, db: Session) -> User:
     #work on function to hash user password
+    email_check = db.scalar(select(User).where(User.email == user.email))
+    if email_check is not None:
+         raise HTTPException(status_code=409, detail="Account Already Exists")
 
     new_user = User(
                     email = user.email,
