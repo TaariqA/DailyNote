@@ -42,6 +42,9 @@ def create_access_token(data: dict, expires_minutes: int = settings.access_token
 def authenticate_user(email: str, password: str, db: Session):
     user = get_user_by_email(email, db)
 
+    if user is None:
+        return None
+
     if not password_authenticate(password, user.password_hash):
         return None
     return user
@@ -60,7 +63,13 @@ async def get_current_user(token: str = Depends(settings.oauth2_scheme), db = De
     except JWTError:
         raise cred_exec
 
-    user = get_user_by_id(int(id), db)
-    if not user:
+    try:
+        user_id = int(id)
+    except (TypeError, ValueError):
+        raise cred_exec
+
+    try:
+        user = get_user_by_id(user_id, db)
+    except HTTPException:
         raise cred_exec
     return UserOut(email=user.email,name=user.name,user_id=user.id)
