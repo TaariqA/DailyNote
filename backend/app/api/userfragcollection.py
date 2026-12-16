@@ -10,8 +10,8 @@ router = APIRouter()
 
 #[DONE]NEEDS PROTECTION (MAKE SURE YOU CAN ONLY JOIN TO YOUR OWN ID)
 @router.post("/users/fragrances/{frag_id}", response_model=UserFragranceLink)
-def add_fragrance_link(fragrance_entry: FragranceEntry,user = Depends(get_current_user), db: Session = Depends(get_db)):
-    return join_user_to_frag(fragrance_entry, db)
+def add_fragrance_link(fragrance_entry: FragranceEntry, user = Depends(get_current_user), db: Session = Depends(get_db)):
+    return join_user_to_frag(fragrance_entry, user.user_id, db)
 
 #NEEDS PROTECTION (MAKE SURE YOU CAN ONLY REMOVE JOIN PAIRED WITH YOUR ID)
 @router.delete("/users/{user_id}/fragrances/{frag_id}", response_model=UserFragranceLinkDelete)
