@@ -19,7 +19,7 @@ def add_fragrance_link(fragrance_entry: FragranceEntry, user = Depends(get_curre
 def delete_fragrance_link(link_id: int, db: Session = Depends(get_db)):
     return remove_user_fragrance_join(link_id, db)
 
-#NEEDS PROTECTION (MAKE SURE YOU CAN ONLY RETRIEVE YOUR OWN FRAGRANCES)
-@router.get("/users/{user_id}/fragrances", response_model=list[Fragrance])
-def retrieve_user_fragrance_collection(user_id: int, db:Session = Depends(get_db)):
-    return retrieve_user_fragrance_joins(user_id, db)
+#[DONE]NEEDS PROTECTION (MAKE SURE YOU CAN ONLY RETRIEVE YOUR OWN FRAGRANCES)
+@router.get("/users/me/fragrances", response_model=list[Fragrance])
+def retrieve_user_fragrance_collection(user = Depends(get_current_user), db:Session = Depends(get_db)):
+    return retrieve_user_fragrance_joins(user.user_id, db)
