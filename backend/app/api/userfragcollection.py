@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends
 from backend.app.schemas.userfragcollection import FragranceEntry, UserFragranceLink, UserFragranceLinkDelete
 from backend.app.services.user_frag_collection_logic import remove_user_fragrance_join, join_user_to_frag, retrieve_user_fragrance_joins
-from  backend.app.core.security import get_current_user
+from backend.app.core.security import get_current_user
+from backend.app.schemas.fragrance import Fragrance
 
 from sqlalchemy.orm import Session
 from backend.app.db.session import get_db
@@ -19,6 +20,6 @@ def delete_fragrance_link(link_id: int, db: Session = Depends(get_db)):
     return remove_user_fragrance_join(link_id, db)
 
 #NEEDS PROTECTION (MAKE SURE YOU CAN ONLY RETRIEVE YOUR OWN FRAGRANCES)
-@router.get("/users/{user_id}/fragrances")
+@router.get("/users/{user_id}/fragrances", response_model=list[Fragrance])
 def retrieve_user_fragrance_collection(user_id: int, db:Session = Depends(get_db)):
     return retrieve_user_fragrance_joins(user_id, db)

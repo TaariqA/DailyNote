@@ -41,6 +41,6 @@ def update_user_name(name_update: NameUpdate, user: UserOut = Depends(get_curren
     return change_username(name_update, user, db)
 
 #[DONE]NEEDS PROTECTION (CAN ONLY DELETE ACCOUNT ATTATCHED TO YOUR TOKEN)
-@router.delete("/users/delete")
+@router.delete("/users/delete", status_code=204)
 def delete_user(user = Depends(get_current_user), db: Session = Depends(get_db)):
     return delete_user_by_id(user.user_id, db)

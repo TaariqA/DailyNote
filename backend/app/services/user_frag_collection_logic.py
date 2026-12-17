@@ -26,14 +26,16 @@ def join_user_to_frag(entered_link: FragranceEntry, user_id: int, db: Session) -
 
 #removes a link from the join table by link id
 def remove_user_fragrance_join(link_id: int, db: Session) -> UserFragranceLinkDelete:
-    if db.get(UserFragJoin, link_id) is None:
-        raise HTTPException(status_code=404,detail="Link Not Found")
-    
     link_to_delete = db.get(UserFragJoin, link_id)
+    
+    if link_to_delete is None:
+        raise HTTPException(status_code=404,detail="Link Not Found")
+
+    return_value = UserFragranceLinkDelete(link_id=link_to_delete.link_id, user_id=link_to_delete.user_id, frag_id=link_to_delete.frag_id)
 
     db.delete(link_to_delete)
     db.commit()
-    return link_to_delete
+    return return_value
 
 #returned all fragrances owned by a user
 def retrieve_user_fragrance_joins(user_id: int, db: Session) -> list[Fragrance]:

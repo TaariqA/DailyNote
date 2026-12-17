@@ -13,6 +13,7 @@ router = APIRouter()
 def health_check():
     return {"Recommendation Routes": "Healthy!"}
 
+#needs a response model
 @router.get("/recommendations/")
 def generate_user_recommendation(season: season_choice,user = Depends(get_current_user)):
     return gen_user_recommendation(user.user_id)
