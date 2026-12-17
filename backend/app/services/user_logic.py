@@ -1,7 +1,9 @@
 from backend.app.models.user import User
 from sqlalchemy.orm import Session
-from sqlalchemy import update, select
+from sqlalchemy import select, delete
+from typing import Optional
 from backend.app.schemas.user import UserIn, UserOut, NameUpdate
+from backend.app.models.userfragcollection import UserFragJoin
 from fastapi import HTTPException
 from backend.app.core.security import password_hash
 
@@ -9,17 +11,12 @@ def get_user_by_id(user_id:int, db: Session) -> User:
     user = db.get(User, user_id)
 
     if user is None:
-            raise HTTPException(status_code=401, detail="User Not Found")
+            raise HTTPException(status_code=404, detail="User Not Found")
     
     return user
 
-def get_user_by_email(email:str, db: Session, ) -> User:
-    user = db.scalar(select(User).where(User.email == email))
-
-    if user is None:
-        raise HTTPException(status_code=401, detail="User Not Found")
-    
-    return user 
+def get_user_by_email(email: str, db: Session) -> Optional[User]:
+    return db.scalar(select(User).where(User.email == email))
     
 
 def add_new_user_to_db(user: UserIn, db: Session) -> User:
@@ -56,12 +53,15 @@ def change_username(name_update: NameUpdate, user_info: UserOut, db: Session):
     return user
 
 def delete_user_by_id(user_id: int, db: Session):
-     user = db.get(User, user_id)
+    user = db.get(User, user_id)
 
-     if user is None:
-          raise HTTPException(status_code=404, detail="User not found")
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    db.execute(
+         delete(UserFragJoin).where(UserFragJoin.user_id == user_id)
+    )
+    db.delete(user)
+    db.commit()
 
-     db.delete(user)
-     db.commit()
-
-     return {"Message": "Account Deleted"}
+    return {"Message": "Account Deleted"}

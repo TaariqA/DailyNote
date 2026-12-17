@@ -22,7 +22,11 @@ def create_user(user: UserIn, db: Session = Depends(get_db)):
 async def login(credentials: LoginRequest, db: Session = Depends(get_db)):
     user = authenticate_user(credentials.email, credentials.password, db)
     if not user:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     access_token = create_access_token({"sub": str(user.id)})
     return {"access_token": access_token, "token_type": "bearer"}
 
