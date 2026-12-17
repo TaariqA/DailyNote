@@ -25,11 +25,14 @@ def join_user_to_frag(entered_link: FragranceEntry, user_id: int, db: Session) -
     return join
 
 #removes a link from the join table by link id
-def remove_user_fragrance_join(link_id: int, db: Session) -> UserFragranceLinkDelete:
+def remove_user_fragrance_join(link_id: int, user_id: int, db: Session) -> UserFragranceLinkDelete:
     link_to_delete = db.get(UserFragJoin, link_id)
     
     if link_to_delete is None:
         raise HTTPException(status_code=404,detail="Link Not Found")
+
+    if link_to_delete.user_id != user_id:
+        raise HTTPException(status_code=403,detail="Can't Modify Another User's Data.")
 
     return_value = UserFragranceLinkDelete(link_id=link_to_delete.link_id, user_id=link_to_delete.user_id, frag_id=link_to_delete.frag_id)
 
