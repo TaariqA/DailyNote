@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 from fastapi.security import OAuth2PasswordBearer
@@ -12,7 +14,7 @@ class Settings(BaseSettings):
     secret_key:str = Field(..., alias="JWT_SECRET_KEY")
     gemini_key:str = Field(..., alias="GEMINI_API_KEY")
     jwt_algorithm: str = "HS256"
-    oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+    oauth2_scheme: ClassVar[OAuth2PasswordBearer] = OAuth2PasswordBearer(tokenUrl="login")
     access_token_expire_minutes: int = 30
 
     model_config = SettingsConfigDict(

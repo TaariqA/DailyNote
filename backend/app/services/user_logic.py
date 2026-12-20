@@ -5,7 +5,7 @@ from typing import Optional
 from backend.app.schemas.user import UserIn, UserOut, NameUpdate
 from backend.app.models.userfragcollection import UserFragJoin
 from fastapi import HTTPException
-from backend.app.core.security import password_hash
+from backend.app.core.password import password_hash
 
 def get_user_by_id(user_id:int, db: Session) -> User:
     user = db.get(User, user_id)

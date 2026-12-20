@@ -11,4 +11,4 @@ from google import genai
 client = genai.Client()
 
 def gen_user_recommendation(user_id: int):
- pass
+    pass
