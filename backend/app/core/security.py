@@ -1,9 +1,9 @@
 '''password hashing (CHECK)
 password verification (CHECK)
-token creation
-token validation
-extracting the current user from a request
-checking if the user is authenticated
+token creation (CHECK)
+token validation (CHECK)
+extracting the current user from a request (CHECK)
+checking if the user is authenticated (CHECK)
 optional role/permission checks'''
 
 from datetime import datetime, timedelta, timezone
