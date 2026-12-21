@@ -1,12 +1,11 @@
 from fastapi import APIRouter, Depends
+from typing import Literal
 
 from sqlalchemy.orm import Session
 from backend.app.core.security import get_current_user
 from backend.app.db.session import get_db
 
-from backend.app.schemas.user import UserOut
-from backend.app.schemas.recommendation import season_choice
-from backend.app.services.recommendation import gen_user_recommendation
+from backend.app.services.recommendation_logic import gen_recommendation
 
 router = APIRouter()
 
@@ -15,6 +14,7 @@ def health_check():
     return {"Recommendation Routes": "Healthy!"}
 
 #needs a response model
+#called as /recommendations/?season=winter [or whatever season]
 @router.get("/recommendations/")
-def generate_user_recommendation(season: season_choice,user = Depends(get_current_user), db: Session = Depends(get_db)):
-    return gen_user_recommendation(user.user_id, season = season.choice, db = db)
+def generate_fragrance_recommendation(season: Literal["winter", "spring", "autumn", "summer"],user = Depends(get_current_user), db: Session = Depends(get_db)):
+    return gen_recommendation(user.user_id, season = season, db = db)

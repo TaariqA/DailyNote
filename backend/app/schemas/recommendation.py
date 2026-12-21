@@ -1,9 +1,13 @@
 from pydantic import BaseModel
 from typing import Literal
 
-#Forces a user's choice of season to be either winter, sprint, fall, summer. Will have a select menu in the frontend
-class season_choice(BaseModel):
-    choice: Literal["winter", "spring", "autumn", "summer"]
-
-class recommendation(BaseModel):
+class Recommendation(BaseModel):
     frag_id: int
+    frag_name: str
+    explanation: str
+
+
+class Recommendations(BaseModel):
+    rec1: Recommendation
+    rec2: Recommendation
+    rec3: Recommendation
