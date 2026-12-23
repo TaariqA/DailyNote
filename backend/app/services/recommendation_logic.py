@@ -6,6 +6,7 @@ from backend.app.core.config import settings
 from backend.app.models.fragrance import Fragrance
 from backend.app.services.user_frag_collection_logic import retrieve_user_fragrance_joins
 from backend.app.models.userfragcollection import UserFragJoin
+from backend.app.schemas.recommendation import Recommendations
 
 from google import genai
 
@@ -68,16 +69,19 @@ def gen_recommendation(user_id: int, season: str, db: Session):
     prompt = (
         f"User's Collection:\n{json.dumps(user_collection_data)}\n\n"
         f"Recommend 3 fragrances for {season} based on the user's collection above.\n"
+        "If the user has nothing in their collection, recommend 3 random fragrances within the candidate list below.\n"
         "Only recommend from the candidate list below; do not invent fragrances.\n\n"
         f"Candidates:\n{json.dumps(candidate_data)}"
     )
 
     recommendation = client.interactions.create(
-        model="gemini-3.8-flash",
-        input=prompt,
-        generation_config= {
-            "thinking_level": "medium",
-            "response_mime_type": "application/json"
-        }
+        model = "gemini-3.8-flash",
+        input = prompt,
+        response_format = {
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": Recommendations.model_json_schema()
+        },
+        generation_config = {"thinking_level": "medium"}
     )
     return recommendation
