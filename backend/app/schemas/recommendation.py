@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from typing import Literal
 
 class Recommendation(BaseModel):
     frag_id: int
