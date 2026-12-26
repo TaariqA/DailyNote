@@ -14,3 +14,8 @@ now I need to implement fragrance recommendation endpoints.
 
 12/11
 SHOULD ALSO IMPLEMENT WISHLIST FEATURE AFTER MVP IS RELEASED
+AND LIKED NOTES, INTEGRATING BOTH INTO THE RECOMMENDATION LOGIC
+
+12/23
+recommendation endpoints have been started, looking good too!
+should work on affiliate link functions

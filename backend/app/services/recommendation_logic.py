@@ -6,7 +6,7 @@ from backend.app.core.config import settings
 from backend.app.models.fragrance import Fragrance
 from backend.app.services.user_frag_collection_logic import retrieve_user_fragrance_joins
 from backend.app.models.userfragcollection import UserFragJoin
-from backend.app.schemas.recommendation import Recommendations
+from backend.app.schemas.recommendation import Recommendation_Set
 
 from google import genai
 
@@ -33,6 +33,9 @@ def fifty_frag_candidates(user_id:int, season: str, db: Session) -> list[Fragran
     )
     return list(db.scalars(statement).all())
 
+
+#needs a helper to generate affiliate code fragrance lookup links, will likely use amazon
+#maybe a table/row in the db to hold each user's most recent rec
 def gen_recommendation(user_id: int, season: str, db: Session):
     candidates = fifty_frag_candidates(user_id, season, db)
 
@@ -68,7 +71,7 @@ def gen_recommendation(user_id: int, season: str, db: Session):
 
     prompt = (
         f"User's Collection:\n{json.dumps(user_collection_data)}\n\n"
-        f"Recommend 3 fragrances for {season} based on the user's collection above.\n"
+        f"Recommend 3 different fragrances for {season} based on the user's collection above.\n"
         "If the user has nothing in their collection, recommend 3 random fragrances within the candidate list below.\n"
         "Only recommend from the candidate list below; do not invent fragrances.\n\n"
         f"Candidates:\n{json.dumps(candidate_data)}"
@@ -80,8 +83,12 @@ def gen_recommendation(user_id: int, season: str, db: Session):
         response_format = {
             "type": "text",
             "mime_type": "application/json",
-            "schema": Recommendations.model_json_schema()
+            "schema": Recommendation_Set.model_json_schema()
         },
         generation_config = {"thinking_level": "medium"}
     )
-    return recommendation
+
+    if recommendation.output_text is None:
+        raise RuntimeError("Gemini returned no text for the recommendation.")
+
+    return Recommendation_Set.model_validate_json(recommendation.output_text)
