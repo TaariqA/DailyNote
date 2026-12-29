@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 import json
+from urllib.parse import urlencode
 
 from fastapi import HTTPException
 
@@ -44,12 +45,9 @@ def fill_recommendation_data(recommendations: list[Recommendation], db: Session)
                      raise HTTPException(status_code=400, detail="Recommendation Generaion Failure")
             rec.frag_name = frag_data.name
             rec.frag_slug = frag_data.slug
-            rec.affiliate_search_link = "https://www.amazon.com/s?k=" + rec.frag_slug
+            rec.affiliate_search_link = "https://www.amazon.com/s?k=" + urlencode({"k": rec.frag_slug})
             
             
-
-        
-
 
 def gen_recommendation(user_id: int, season: str, db: Session):
     #needs to check if there is an unexpired recommendation in the DB
