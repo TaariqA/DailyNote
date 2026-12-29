@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 import json
 from urllib.parse import urlencode
+from datetime import datetime, timezone, timedelta
 
 from fastapi import HTTPException
 
@@ -9,6 +10,7 @@ from backend.app.core.config import settings
 from backend.app.models.fragrance import Fragrance
 from backend.app.services.user_frag_collection_logic import retrieve_user_fragrance_joins
 from backend.app.models.userfragcollection import UserFragJoin
+from backend.app.models.recommendations import Recommendation as Recommendation_Table
 from backend.app.schemas.recommendation import Recommendation_Set, Recommendation
 
 from google import genai
@@ -37,7 +39,6 @@ def fifty_frag_candidates(user_id:int, season: str, db: Session) -> list[Fragran
     return list(db.scalars(statement).all())
 
 #this helper fill out the slug + name + search link because i do not trust gemini to do it itself
-#affiliate link needs to be url encoded
 def fill_recommendation_data(recommendations: list[Recommendation], db: Session):
     for rec in recommendations:
             frag_data = db.get(Fragrance, rec.frag_id)
@@ -46,12 +47,24 @@ def fill_recommendation_data(recommendations: list[Recommendation], db: Session)
             rec.frag_name = frag_data.name
             rec.frag_slug = frag_data.slug
             rec.affiliate_search_link = "https://www.amazon.com/s?k=" + urlencode({"k": rec.frag_slug})
-            
+
+def recommendation_ready_check(user_id: int, db:Session) -> bool:
+    current_rec = db.get(Recommendation_Table, user_id)
+    if current_rec is None:
+        #No recommendation row exist for the user, this is likely their first recommendation
+        return True
+    if current_rec.expires_at <= datetime.now(timezone.utc):
+        #The user has an existing recommendation, but it has been 24 hours since
+        return True
+    #User has a recommendation, and it has been less than 24 hours
+    raise HTTPException(status_code=429, detail="A recommendation can only be requested once every 24 hours.")
+    
             
 
-def gen_recommendation(user_id: int, season: str, db: Session):
-    #needs to check if there is an unexpired recommendation in the DB
+def gen_recommendation(user_id: int, season: str, db: Session) -> Recommendation_Set:
     #needs to check if there are at least 3 eligible candidates
+    recommendation_ready_check(user_id=user_id, db=db)
+
     candidates = fifty_frag_candidates(user_id, season, db)
 
     user_collection = retrieve_user_fragrance_joins(user_id, db)
