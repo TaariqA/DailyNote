@@ -4,6 +4,7 @@ from sqlalchemy import select, delete
 from typing import Optional
 from backend.app.schemas.user import UserIn, UserOut, NameUpdate
 from backend.app.models.userfragcollection import UserFragJoin
+from backend.app.models.recommendations import Recommendation
 from fastapi import HTTPException
 from backend.app.core.password import password_hash
 
@@ -54,6 +55,7 @@ def change_username(name_update: NameUpdate, user_info: UserOut, db: Session):
 
 def delete_user_by_id(user_id: int, db: Session):
     user = db.get(User, user_id)
+    rec = db.get(Recommendation, user_id)
 
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
@@ -61,7 +63,9 @@ def delete_user_by_id(user_id: int, db: Session):
     db.execute(
          delete(UserFragJoin).where(UserFragJoin.user_id == user_id)
     )
+    
     db.delete(user)
+    db.delete(rec)
     db.commit()
 
     return {"Message": "Account Deleted"}

@@ -49,7 +49,7 @@ def fill_recommendation_data(recommendations: list[Recommendation], db: Session)
                      raise HTTPException(status_code=400, detail="Recommendation Generaion Failure")
             rec.frag_name = frag_data.name
             rec.frag_slug = frag_data.slug
-            rec.affiliate_search_link = "https://www.amazon.com/s?k=" + urlencode({"k": rec.frag_slug})
+            rec.affiliate_search_link = "https://www.amazon.com/s?" + urlencode({"k": rec.frag_slug})
 
 def recommendation_ready_check(user_id: int, db:Session) -> bool:
     current_rec = db.get(Recommendation_Table, user_id)
