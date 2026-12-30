@@ -36,7 +36,10 @@ def fifty_frag_candidates(user_id:int, season: str, db: Session) -> list[Fragran
         .order_by(func.random())
         .limit(50)
     )
-    return list(db.scalars(statement).all())
+    candidates = list(db.scalars(statement).all())
+    if len(candidates) < 3:
+         raise HTTPException(status_code=409, detail="Insufficient Fragrances. At least 3 are required.")
+    return candidates
 
 #this helper fill out the slug + name + search link because i do not trust gemini to do it itself
 def fill_recommendation_data(recommendations: list[Recommendation], db: Session):
@@ -62,7 +65,6 @@ def recommendation_ready_check(user_id: int, db:Session) -> bool:
             
 
 def gen_recommendation(user_id: int, season: str, db: Session) -> Recommendation_Set:
-    #needs to check if there are at least 3 eligible candidates
     recommendation_ready_check(user_id=user_id, db=db)
 
     candidates = fifty_frag_candidates(user_id, season, db)
@@ -101,7 +103,7 @@ def gen_recommendation(user_id: int, season: str, db: Session) -> Recommendation
     #and ensure that every ID returned is in candidates & each ID is unique
     prompt = (
         f"User's Collection:\n{json.dumps(user_collection_data)}\n\n"
-        f"Recommend 3 different fragrances for {season} based on the user's collection above.\n"
+        f"Recommend 3 different fragrances for {season} based on the user's collection above and give an explanation for each fragrance in 150 words or less.\n"
         "If the user has nothing in their collection, recommend 3 random fragrances within the candidate list below.\n"
         "Only recommend from the candidate list below; do not invent fragrances.\n\n"
         f"Candidates:\n{json.dumps(candidate_data)}"
@@ -123,8 +125,7 @@ def gen_recommendation(user_id: int, season: str, db: Session) -> Recommendation
 
     recommendations = Recommendation_Set.model_validate_json(recommendation.output_text)
 
-    #need to add recommendation data all to 
     fill_recommendation_data([recommendations.rec1, recommendations.rec2, recommendations.rec3], db)
     
-    #need to add recommendation data all to database as well
+    #need to add recommendation data to database as well
     return recommendations
